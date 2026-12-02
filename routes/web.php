@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\MinerController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,14 @@ Route::get('/dashboard', function () {
 Route::get('/security', function (Request $request) {
     return response()->view('profile.security');
 })->middleware(['auth', 'password.confirm'])->name('security');
+
+Route::get('/profile/edit', [ProfileController::class, 'edit'])
+    ->middleware('auth')
+    ->name('profile.edit');
+
+Route::put('/profile', [ProfileController::class, 'update'])
+    ->middleware('auth')
+    ->name('profile.update');
 
 Route::get('/miners', [MinerController::class, 'index'])
     ->middleware('auth')
@@ -35,3 +45,7 @@ Route::get('/miners/{miner}/pool/edit', [MinerController::class, 'editPool'])
 Route::patch('/miners/{miner}/pool', [MinerController::class, 'updatePool'])
     ->middleware(['auth', 'throttle:pool-updates'])
     ->name('miners.pool.update');
+
+Route::get('/profile/avatar', [AvatarController::class, 'show'])
+    ->middleware('auth')
+    ->name('profile.avatar');
