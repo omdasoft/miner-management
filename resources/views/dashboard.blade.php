@@ -1,0 +1,27 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-10 sm:px-6">
+        <header class="flex items-center justify-between rounded-2xl border border-white/10 bg-slate-900/80 px-5 py-4">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-wider text-emerald-400">Miner Management</p>
+                <h1 class="mt-1 text-xl font-semibold text-white">Dashboard</h1>
+            </div>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button
+                    class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400/20"
+                    type="submit"
+                >
+                    Log out
+                </button>
+            </form>
+        </header>
+
+        <main class="mt-6 rounded-2xl border border-white/10 bg-slate-900/80 p-6">
+            <p class="text-slate-300">Welcome, <span class="font-medium text-white">{{ auth()->user()->name }}</span>.</p>
+        </main>
+    </div>
+@endsection

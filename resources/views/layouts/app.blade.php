@@ -6,8 +6,10 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Miner Management') }}</title>
+
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
+    <body class="min-h-screen bg-slate-950 font-sans text-slate-100 antialiased">
         <main>
             @yield('content')
         </main>
