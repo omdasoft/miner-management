@@ -8,16 +8,25 @@
                 <h1 class="mt-1 text-xl font-semibold text-white">Dashboard</h1>
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-
-                <button
+            <div class="flex items-center gap-3">
+                <a
                     class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400/20"
-                    type="submit"
+                    href="{{ route('security') }}"
                 >
-                    Log out
-                </button>
-            </form>
+                    Security
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button
+                        class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400/20"
+                        type="submit"
+                    >
+                        Log out
+                    </button>
+                </form>
+            </div>
         </header>
 
         <main class="mt-6 rounded-2xl border border-white/10 bg-slate-900/80 p-6">
