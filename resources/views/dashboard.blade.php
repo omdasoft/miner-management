@@ -11,6 +11,13 @@
             <div class="flex items-center gap-3">
                 <a
                     class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400/20"
+                    href="{{ route('miners.index') }}"
+                >
+                    Miners
+                </a>
+
+                <a
+                    class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400/20"
                     href="{{ route('security') }}"
                 >
                     Security

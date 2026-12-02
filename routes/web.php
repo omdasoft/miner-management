@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MinerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +15,15 @@ Route::get('/dashboard', function () {
 Route::get('/security', function (Request $request) {
     return response()->view('profile.security');
 })->middleware(['auth', 'password.confirm'])->name('security');
+
+Route::get('/miners', [MinerController::class, 'index'])
+    ->middleware('auth')
+    ->name('miners.index');
+
+Route::get('/miners/create', [MinerController::class, 'create'])
+    ->middleware('auth')
+    ->name('miners.create');
+
+Route::post('/miners', [MinerController::class, 'store'])
+    ->middleware('auth')
+    ->name('miners.store');
