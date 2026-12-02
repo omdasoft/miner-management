@@ -27,3 +27,11 @@ Route::get('/miners/create', [MinerController::class, 'create'])
 Route::post('/miners', [MinerController::class, 'store'])
     ->middleware('auth')
     ->name('miners.store');
+
+Route::get('/miners/{miner}/pool/edit', [MinerController::class, 'editPool'])
+    ->middleware('auth')
+    ->name('miners.pool.edit');
+
+Route::patch('/miners/{miner}/pool', [MinerController::class, 'updatePool'])
+    ->middleware(['auth', 'throttle:pool-updates'])
+    ->name('miners.pool.update');

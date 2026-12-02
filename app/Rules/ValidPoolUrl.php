@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Rules;
 
-use App\Enums\PoolProtocol;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Translation\PotentiallyTranslatedString;
@@ -28,31 +29,74 @@ class ValidPoolUrl implements ValidationRule
             return;
         }
 
-        $parts = parse_url($value);
-
-        if ($parts === false
-            || ! isset($parts['scheme'], $parts['host'], $parts['port'])
-            || ! in_array($parts['scheme'], array_column(PoolProtocol::cases(), 'value'), true)
-            || isset($parts['user'], $parts['pass'], $parts['query'], $parts['fragment'], $parts['path'])
-            || $parts['port'] < 1
-            || $parts['port'] > 65535
+        if (str_contains($value, '@')
+            || str_contains($value, '?')
+            || str_contains($value, '#')
         ) {
             $fail('The pool URL is invalid.');
 
             return;
         }
 
-        $host = trim($parts['host'], '[]');
+        $match = [];
+        if (preg_match(
+            '/^(stratum\+(?:tcp|ssl)):\/\/(.+)$/',
+            $value,
+            $match,
+        ) !== 1) {
+            $fail('The pool URL is invalid.');
 
-        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
             return;
         }
 
-        if (mb_strlen($host) > 253
-            || preg_match('/(?:^|-)(?:-|$)/', $host) === 1
-            || preg_match('/^(?!-)[A-Z0-9-]{1,63}(?<!-)(?:\.(?!-)[A-Z0-9-]{1,63}(?<!-))*$/i', $host) !== 1
-        ) {
+        $authority = $match[2];
+
+        if (preg_match('/^\[([^\]]+)\]:([0-9]+)$/', $authority, $match) === 1) {
+            $host = $match[1];
+            $port = (int) $match[2];
+
+            if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+                $fail('The pool URL is invalid.');
+
+                return;
+            }
+        } elseif (preg_match('/^([^:\[\]]+):([0-9]+)$/', $authority, $match) === 1) {
+            $host = $match[1];
+            $port = (int) $match[2];
+
+            if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false
+                && ! $this->isValidHostname($host)
+            ) {
+                $fail('The pool URL is invalid.');
+
+                return;
+            }
+        } else {
+            $fail('The pool URL is invalid.');
+
+            return;
+        }
+
+        if ($port < 1 || $port > 65535) {
             $fail('The pool URL is invalid.');
         }
+    }
+
+    private function isValidHostname(string $host): bool
+    {
+        if ($host === '' || mb_strlen($host) > 253 || str_ends_with($host, '.')) {
+            return false;
+        }
+
+        foreach (explode('.', $host) as $label) {
+            if ($label === ''
+                || mb_strlen($label) > 63
+                || preg_match('/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/', $label) !== 1
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

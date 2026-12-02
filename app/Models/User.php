@@ -24,6 +24,11 @@ class User extends Authenticatable
         return $this->hasMany(Miner::class);
     }
 
+    public function poolChangeLogs(): HasMany
+    {
+        return $this->hasMany(PoolChangeLog::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

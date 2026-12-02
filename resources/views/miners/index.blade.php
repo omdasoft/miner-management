@@ -55,6 +55,15 @@
                                 <dd class="break-all font-mono text-xs text-slate-300">{{ $miner->pool_url }}</dd>
                             </div>
                         </dl>
+
+                        @can('updatePool', $miner)
+                            <a
+                                class="mt-5 inline-flex rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
+                                href="{{ route('miners.pool.edit', $miner) }}"
+                            >
+                                Edit pool
+                            </a>
+                        @endcan
                     </article>
                 @endforeach
             </div>
