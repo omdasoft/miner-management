@@ -103,28 +103,24 @@ To deploy the application on a fresh Ubuntu VPS, I would follow these steps:
 
 ## Secure Backup Strategy
 
-The objective is to ensure that developers with web server access, or attackers who compromise the server, cannot read or delete previously stored backups.
+To prevent developers with server access from reading or deleting backups, I would separate the backup storage from the application server and manage access to each independently.
 
-I would implement the following backup strategy:
+I would follow these steps:
 
-1. **Configure external backup storage:** Create a dedicated AWS S3 bucket in a separate AWS account managed by the infrastructure or security administrator. Developers with web server access should not have administrative access to this account.
+- Create an S3 bucket in a separate AWS account that developers do not have access to.
 
-2. **Configure immutable backups:** Enable S3 Versioning and Object Lock in Compliance mode with a defined retention period, such as 30 days. This prevents protected backup versions from being deleted or modified before the retention period expires.
+- Create IAM credentials for the application server with permission to upload files only, without permission to read or delete them.
 
-3. **Configure access permissions:** Create a dedicated IAM identity for the application server with upload-only permissions. The identity must not have permission to read, download, or delete existing backups, change retention policies, or modify bucket permissions.
+- Enable S3 Versioning and Object Lock in Compliance mode to prevent backups from being deleted or overwritten during a defined retention period.
 
-4. **Configure backup encryption:** Generate a public and private encryption key pair. Store only the public key on the application server so it can encrypt backups. Keep the private decryption key in a separate, secure location accessible only to authorized administrators.
+- Create a backup script that generates a database backup using the database's native backup tools and includes any important application files.
 
-5. **Create the backup process:** Use the database engine's native backup tools to generate consistent database backups. Include application files and other data required for recovery. Encrypt the backup archive before uploading it to S3 using a unique, timestamped filename.
+- Encrypt the backup before uploading it using public-key encryption. The server would only have the public key, while the private key would be kept separately by the administrator.
 
-6. **Automate backups:** Schedule the backup process using a Linux cron job to run daily. Remove temporary local backup files after confirming a successful upload.
+- Set up a cron job to run the backup script daily and remove temporary backup files after a successful upload.
 
-7. **Configure backup monitoring:** Monitor backup operations from outside the application server and notify administrators if a scheduled backup is missing or fails.
+Monitor backups from outside the application server and regularly test the restoration process using separate credentials and the private encryption key.
 
-8. **Configure recovery procedures:** Use separate, restricted administrative credentials and the private decryption key to restore backups. Securely retain application encryption keys and configuration required for recovery, and perform regular restoration tests.
-
-With this approach, even if a developer has full access to the web server, they cannot use the server's backup credentials to read or delete existing protected backups.
-
-A compromised server could still expose live application data or interfere with future backup operations, but previously stored, immutable backups would remain protected during their retention period.
+With this setup, even if someone has full access to the application server, they would not be able to read or delete previously stored, protected backups using the server's credentials.
 
 ---
